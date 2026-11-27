@@ -1,0 +1,62 @@
+{
+  "browser": "158.0.4370.33",
+  "engine": "ONNX Runtime Web 1.23.2 / WASM, one thread",
+  "checks": {
+    "benchmark_example_parity": true,
+    "original_coordinate_highlights": {
+      "width": 320,
+      "height": 160,
+      "count": 1341,
+      "centroid": [
+        249.44593586875467,
+        116.74272930648769
+      ]
+    },
+    "heatmap_pixels": 51200,
+    "mobile_375px": true,
+    "identical_zero_score_and_red": true,
+    "invalid_type_and_corrupt_image": true,
+    "different_dimensions": true,
+    "insufficient_overlap": true,
+    "exif_orientation": true,
+    "reset": true,
+    "source_build_model_picker_and_digest": true,
+    "unexpected_network_requests": 0,
+    "uncaught_page_errors": 0
+  },
+  "timings_ms": {
+    "first_example": 4563,
+    "warm_example": 2845,
+    "custom_pair": 3436,
+    "public_local_file": 4008
+  },
+  "scores": {
+    "example": {
+      "cnn": 0.7357307606273227,
+      "rgb": 0.39692038463221657
+    },
+    "synthetic": {
+      "cnn": 0.5696356693903605,
+      "rgb": 0.3940359503030777
+    },
+    "orientation": {
+      "cnn": 0,
+      "rgb": 0
+    }
+  },
+  "requests": [
+    "/",
+    "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+    "/assets/index-7scYbMMu.js",
+    "/assets/index-CrxVs9FQ.css",
+    "/assets/index-CsauHkAv.js",
+    "/assets/inference-hwI8uEKK.js",
+    "/examples/query.png",
+    "/examples/reference.png",
+    "/mark.svg",
+    "/model/resnet18-layer2.onnx",
+    "/runtime/ort-wasm-simd-threaded.mjs",
+    "/runtime/ort-wasm-simd-threaded.wasm",
+    "/runtime/ort.wasm.min.mjs"
+  ]
+}

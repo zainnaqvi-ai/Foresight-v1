@@ -1,0 +1,53 @@
+{
+  "protocol_tag": "foresight-v1-protocol",
+  "freeze_sha256": "74b3a93f230421f218b132b77fc3e8dad82ac4fe075a9c1bb0f450350e33b2c7",
+  "official": 200,
+  "accepted": 200,
+  "accepted_by_label": {
+    "anomaly": 100,
+    "normal": 100
+  },
+  "rejected_by_label": {
+    "normal": 0,
+    "anomaly": 0
+  },
+  "coverage": 1.0,
+  "pixels": 22118400,
+  "positive_pixels": 104857,
+  "reference": "pcb1/Data/Images/Normal/0298.JPG",
+  "device": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+  "torch": "2.9.1+cu128",
+  "os": "Windows-11-10.0.26300-SP0",
+  "timing": "One cached-reference warm-up per method. Query tensor/patch creation, CNN forward where applicable, matching and top-1% score; excludes shared decoding, geometry, file I/O and display. GPU output copied to CPU before timing ends.",
+  "predictions_sha256": "050fd4cf5d5dc26f5aecf64a605ee254a2d1337a7f06feacbdcc8770b11a6856",
+  "metrics": [
+    {
+      "method": "cnn",
+      "auroc": 0.808,
+      "precision": 0.7659574468085106,
+      "recall": 0.36,
+      "fpr": 0.11,
+      "tp": 36,
+      "fn": 64,
+      "fp": 11,
+      "tn": 89,
+      "detections_per_official_anomalies": 0.36,
+      "pixel_ap": 0.031484790733359434,
+      "median_query_ms": 68.594700016547
+    },
+    {
+      "method": "rgb",
+      "auroc": 0.7934,
+      "precision": 0.75,
+      "recall": 0.09,
+      "fpr": 0.03,
+      "tp": 9,
+      "fn": 91,
+      "fp": 3,
+      "tn": 97,
+      "detections_per_official_anomalies": 0.09,
+      "pixel_ap": 0.022655559322211784,
+      "median_query_ms": 47.70654998719692
+    }
+  ]
+}

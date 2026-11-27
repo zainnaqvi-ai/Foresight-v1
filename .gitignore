@@ -29,3 +29,12 @@ frontend/dist/
 *.part
 *.tar
 *.wasm
+!/reports/heldout/
+!/reports/heldout/examples.png
+!/reports/production-browser.json
+!/reports/release-browser.json
+!/frontend/public/examples/reference.png
+!/frontend/public/examples/query.png
+frontend/dist-*/
+.codex/
+.agents/

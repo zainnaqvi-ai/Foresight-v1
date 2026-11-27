@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Credits and licenses · Foresight</title>
+    <style>
+      body {
+        max-width: 46rem;
+        margin: 4rem auto;
+        padding: 0 1.3rem;
+        font: 1rem/1.6 system-ui;
+        color: #182624;
+        background: #f7f8f5;
+      }
+      a {
+        color: #284fc8;
+      }
+      h1 {
+        letter-spacing: -0.05em;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/">← Workspace</a>
+    <h1>Credits and licenses</h1>
+    <h2>PCB photographs</h2>
+    <p>
+      Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer
+      released VisA in 2022. The example pair contains resized derivatives of
+      PCB1 Normal/0298.JPG and Anomaly/002.JPG. The benchmark figure also shows
+      resized ground truth and generated overlays. These visual derivatives use
+      the same CC BY 4.0 license.
+      <a href="https://registry.opendata.aws/visa/">VisA source</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </p>
+    <h2>Software and typography</h2>
+    <p>
+      <a href="onnxruntime-license.txt">ONNX Runtime license</a> ·
+      <a href="onnxruntime-third-party.txt">Runtime third-party notices</a> ·
+      <a href="react.txt">React</a> · <a href="react-dom.txt">React DOM</a> ·
+      <a href="scheduler.txt">Scheduler</a> · <a href="dm-sans.txt">DM Sans</a>
+    </p>
+    <h2 id="model">Pretrained feature extractor</h2>
+    <p>
+      Foresight uses torchvision ResNet18 IMAGENET1K_V1 through layer2.
+      The worker loads the frozen ONNX file from this site and verifies its
+      SHA-256 before processing the two photos on your device.
+      <a
+        href="https://docs.pytorch.org/vision/0.24/models/generated/torchvision.models.resnet18.html"
+        >Model provenance</a
+      >
+    </p>
+  </body>
+</html>

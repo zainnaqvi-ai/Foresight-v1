@@ -1,51 +1,94 @@
 # Foresight v1
 
-Foresight compares one normal reference image with one query image. It runs a frozen ResNet18 and a traditional RGB patch comparison on the same spatial grid. Each method returns a continuous deviation map and a numerical score. The benchmark tests whether learned features improve defect inspection across images of one PCB design.
+Foresight compares one normal reference photo with one test photo. A frozen ResNet18 and an RGB patch baseline each produce a deviation score, red highlights, a heatmap and a short location description. The React application runs the model and both comparisons in a browser worker. Photos stay in the browser.
 
-## Checkpoint 1
+**On VisA PCB1, the CNN achieved 0.8080 image AUROC and RGB achieved 0.7934.** All 200 official images were scored. At the frozen thresholds the CNN found 36 of 100 defects with 11 false alarms. RGB found nine with three false alarms. The AUROC advantage was 1.46 percentage points on this cohort. Statistical significance has not been established. The CNN detected four times as many defects at these thresholds, and both methods missed most defects. Localization was weak. [Full comparison, representative heatmaps and failures](reports/heldout/RESULTS.md) · [Raw predictions](reports/heldout/predictions.csv)
 
-**Passed on 27 November 2026. Awaiting approval for frozen evaluation.** Seed 2026 selected `pcb1/Data/Images/Normal/0298.JPG` as the reference. All 40 independent validation selections were scored on the RTX 3000 Ada. The integrity check found 100 normal and 100 anomalous held-out images with all 100 supplied anomaly masks. It found zero duplicate-group overlaps. Those 200 test images have not been scored.
+## Open the verified local app
 
-| Method | Image threshold | Spatial highlighting threshold | Fixed heatmap range | Validation false alarms |
-|---|---:|---:|---:|---:|
-| Frozen ResNet18 layer2 | 0.656584 | 0.566681 | 0–0.649659 | 2 / 40 (5%) |
-| RGB patch differences | 0.379134 | 0.298346 | 0–0.360743 | 2 / 40 (5%) |
-
-The table rounds values for reading. The calibration JSON preserves the values used for decisions. Each validation query had 1,728 comparable cells. Nine Python correctness checks passed across the checkpoint runs. In the calibrated Edge/WASM check, identical inputs produced a score of zero and zero highlighted pixels for both methods. On the off-center synthetic change, the maximum absolute Python/browser CNN feature difference was 0.00000477. Calibration establishes the operating points. Relative defect-detection performance awaits the held-out evaluation.
-
-The Python detector, PCB1 preparation and calibration scripts, local ONNX exporter and real browser inference harness are implemented. The held-out benchmark and finished two-upload application require Checkpoint 2 approval. The approval concerns evaluation on 100 normal and 100 anomalous official test images. Local feasibility tests use synthetic fixtures, including an identical pair and a non-square image with a known off-center edit. [Protocol and equations](PROJECT_SPEC.md) · [Dataset selection](docs/DATASET_RECOMMENDATION.md) · [Licenses and model provenance](LICENSES.md)
-
-| Evidence | Contents |
-|---|---|
-| [Partition manifest](data/manifests/pcb1.csv) and [integrity check](data/manifests/integrity.json) | Original relative paths, selected and reserve rows, hashes, labels, mask paths and duplicate groups |
-| [Configuration](configs/protocol.json) and [validation calibration](configs/calibration.json) | Reference ID, fixed thresholds, heatmap limits, counts and reproducibility hashes |
-| [Validation scores](reports/validation.csv) | One row per normal calibration query, with both scores and the comparable area |
-| [Browser smoke result](reports/browser-smoke.json) | Actual browser, tensor shape, model size, measured parity errors, identical-pair scores and non-square localization |
-
-## Run locally
-
-Open PowerShell at `E:\Foresight 1`. The existing Windows Python 3.13 virtual environment includes the pinned dependencies. Node 24, npm and an installed Edge or Chrome support the browser smoke test. On another machine, create a Python 3.13 environment at `.venv`, install `requirements.txt` and use `npm.cmd --prefix frontend ci` for the locked JavaScript packages.
+The verified production build is already on disk in this workspace. From PowerShell, start its loopback server with the commands below. Node **24.19.0** was used for local and release packaging.
 
 ```powershell
 Set-Location -LiteralPath 'E:\Foresight 1'
-& '.\.venv\Scripts\python.exe' -m scripts.check_environment
-& '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
-& '.\.venv\Scripts\python.exe' -m scripts.prepare_dataset --download
-& '.\.venv\Scripts\python.exe' -m scripts.export_model --download
-& '.\.venv\Scripts\python.exe' -m scripts.calibrate
-npm.cmd --prefix frontend run smoke
+npm.cmd --prefix frontend run preview:local -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-Preparation retrieves the official release and pinned split if missing. It verifies the archive and extracts PCB1 under `artifacts/datasets/visa`. Calibration opens only selected normal training images. The export command creates the truncated network and test vectors under `artifacts`. The smoke command starts a temporary loopback server, runs the model in headless Chromium using local WebAssembly assets, checks the outputs, then closes the server and browser. Use `FORESIGHT_BROWSER` to select a different installed Chromium executable.
+To rebuild after a source change run `npm.cmd --prefix frontend run build:local` first. A fresh checkout needs `npm.cmd --prefix frontend ci` and the local export described below.
 
-## Reading the scores
+Open [the local production preview](http://127.0.0.1:4173/). Choose **Analyze pair** for the VisA example, or replace both photos. An ordinary JPEG, PNG or WebP is accepted up to 30 MiB and 32 megapixels. The app uses the actual supplied reference for every run. Choose **ResNet18** or **RGB patches**, then **Highlights** or **Heatmap**. A local highlight can appear below the image-level alarm threshold. Reset clears the pair and its result.
 
-A CNN learns filters that respond to visual patterns. ResNet18 offers a small, widely used architecture. Its early residual blocks preserve the spatial grid. ReLU passes positive activations, batch normalization uses stored training statistics during inference, and skip connections let a block add a learned adjustment to its input. Frozen weights retain the representation learned from ImageNet. The independent Foresight work is the local comparison, calibration and controlled evaluation pipeline.
+The UI shows raw deviation, with fixed display limits per method. A score has no probability or defect-severity interpretation. Use comparable views, scales and lighting. Everyday photos are exploratory. The overlap check can reject incompatible framing but cannot verify object identity.
 
-Each grid cell has 128 feature values. L2 normalization compares their direction. Half the squared Euclidean distance between unit vectors equals one minus their cosine similarity. Searching one neighboring cell in each direction allows about eight pixels of displacement at the input scale. RGB uses the same eligible neighbors and compares pixel intensities directly. The highest 1% mean gives a few unusual regions influence while reducing sensitivity to a single extreme value. Fixed heatmap scaling lets the same color represent the same score across images for each method.
+## What was validated
 
-AUROC measures ranking across thresholds. At a chosen threshold, precision measures how many flagged boards are defective, recall measures how many defective boards were flagged, and FPR measures how many normal boards were flagged. Pixel average precision summarizes the precision–recall curve when ranking valid pixels by their continuous scores. Held-out results will determine which method performed better and which defects each missed.
+| Evidence | Result |
+|---|---|
+| [VisA manifest](data/manifests/pcb1.csv) and [integrity record](data/manifests/integrity.json) | One normal reference (0298.JPG), 40 normal calibration, 863 reserve, 100 normal and 100 anomalous test boards. All 100 anomaly masks verified. Zero screened cross-partition duplicate groups. |
+| [Normal-only calibration](configs/calibration.json) and [40 validation rows](reports/validation.csv) | Both methods flagged 2/40. CNN image/spatial/display maximum 0.656584 / 0.566681 / 0.649659. RGB 0.379134 / 0.298346 / 0.360743. |
+| [Protocol](PROJECT_SPEC.md) and [freeze](configs/freeze.json) | The Git tag `foresight-v1-protocol` pins the detector, inputs, calibration and evaluator before held-out scoring. |
+| [Early Edge/WASM parity](reports/browser-smoke.json) | Features were 1 × 128 × 48 × 48. Maximum absolute feature difference from Python was 0.00000477. |
+| [Production browser check](reports/production-browser.json) | The saved end-to-end run exercised real inference in Edge. The synthetic scores matched Python within 0.00000008. Both identical scores and highlighted-pixel counts were zero. |
+| [Final two-photo release check](reports/release-browser.json) | Edge 158.0.4370.45 loaded the exact model and WASM automatically, recovered from missing and incorrect model responses, and verified both uploaded-photo scores. |
 
-## Scope and authorship
+Production verification included input errors, different dimensions, EXIF rotation, insufficient overlap, fresh and repeated runs, model hash rejection, reset and a 375 px layout. The red centroid for the known edit was (249.4, 116.7) inside its bounds on the original 320 × 160 image. All observed HTTP requests were same-origin asset GETs. On this machine the first example took 4.56 s from click to result, and a repeat took 2.85 s in single-threaded WASM. These measurements include both images and both methods. Browser and device performance will vary. The earlier JSON also records a model-picker prototype. The final release check covers the current two-photo interface.
 
-The public dataset's authors supplied the photographs and labels. The project owner approves checkpoints, studies the methodology, interprets the results and reviews the final Discussion and Limitations. OpenAI Codex assisted with dataset investigation, implementation, validation and documentation. The earlier manual capture utilities are archived locally. The application design uses local browser inference with the user's own reference. Its scores indicate visual difference. Their performance on arbitrary uploads is unverified, and the PCB1 thresholds are specific to this benchmark.
+## Publish the source through PyCharm
+
+The source, tagged protocol and results are ready to share. Public hosting of the two-photo app still needs permission to distribute the frozen model. Original datasets, private artifacts, model weights and generated build folders are excluded from Git. [Licensing evidence and options](LICENSES.md)
+
+1. Open the repository root in PyCharm, select branch `main`, and sign in to your GitHub account under **Settings → Version Control → GitHub**.
+2. For a new repository select **Git → GitHub → Share Project on GitHub**. Set the repository name and visibility and choose **Share**. For an existing empty repository, use **Git → Manage Remotes → +**, name it `origin`, and enter your repository URL.
+3. Choose **Git → Push** (`Ctrl+Shift+K`). Verify `main → origin/main`. Select **Push tags** and **All** to include the lightweight `foresight-v1-protocol` tag, then push. Keep the entire repository layout, including the root configuration, manifests, reports, frontend source and lockfile. [PyCharm GitHub instructions](https://www.jetbrains.com/help/pycharm/manage-projects-hosted-on-github.html) · [PyCharm tags](https://www.jetbrains.com/help/pycharm/use-tags-to-mark-specific-commits.html)
+
+## Release the two-photo app on Netlify after model clearance
+
+The browser automatically loads the model from the same site. A public build checks for the release asset at `frontend/model/resnet18-layer2.onnx` and verifies its frozen digest. A source checkout without it stops before producing a new release. Downloading the weights during a Netlify build would still redistribute the model to visitors. The local preview uses the previously verified export independently.
+
+1. Obtain terms covering the intended public hosting and, for this workflow, inclusion of the export in your GitHub repository. Record the applicable terms and notices as specified in [the release notes](LICENSES.md). Only after that clearance, run the following from the repository root. These commands stage the exact eligible asset locally.
+
+   ```powershell
+   New-Item -ItemType Directory -Force frontend/model | Out-Null
+   Copy-Item -LiteralPath artifacts/model/resnet18-layer2.onnx -Destination frontend/model/resnet18-layer2.onnx
+   npm.cmd --prefix frontend run build
+   git add -f -- frontend/model/resnet18-layer2.onnx
+   ```
+
+2. Commit the model and required notices in PyCharm, then push through **Git → Push**. In Netlify choose **Add new project → Import an existing project → GitHub**. Authorize the repository, select it, and choose production branch **main**.
+3. Confirm **base directory** `frontend`, **build command** `npm run build`, **publish directory** `dist` (relative to the base, equivalent to repository path `frontend/dist`), and **Node** `24.19.0`. The root `netlify.toml` sets the build values. Select the production branch in Netlify. No API keys, additional environment variables, functions, Python or GPU are needed at the host. Select **Deploy** yourself. Open the deployed app and choose **Analyze pair**. Only the normal reference and test photograph are visitor inputs. [Configuration](netlify.toml) · [Netlify repository import](https://docs.netlify.com/start/quickstarts/deploy-from-repository/) · [Vite settings](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/)
+
+The release command succeeded in an isolated **local** rehearsal using the exact export. All 20 output files matched the local production build byte for byte. The source-only release check stopped as intended when the asset was absent. Netlify itself has not been exercised.
+
+## Reproduce locally
+
+The existing Windows environment uses Python 3.13.14 and the pinned CUDA dependencies. On a compatible fresh machine create a Python 3.13 environment at `.venv` and install `requirements.txt`. The ONNX export requires the original weights. It also generates the synthetic fixtures. The web build requires neither the raw dataset nor a GPU.
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m scripts.export_model --download
+```
+
+For an independent data audit or reproduction, the preparation command verifies the upstream archive and pinned one-class split. Keep the committed calibration for the frozen run. The optional evaluation requires matching hashes and new, empty output locations. The original results remain under `reports/heldout/`.
+
+```powershell
+& '.\.venv\Scripts\python.exe' -m scripts.prepare_dataset --download
+& '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+& '.\.venv\Scripts\python.exe' -m scripts.evaluate --output artifacts/reproduction/results --cache artifacts/reproduction/maps
+```
+
+To verify the production UI independently, run the port 4173 local production preview in one terminal, then use the commands below in a second terminal. The first browser check exercises the full inspection workflow. The second targets automatic model loading and error recovery. Set `FORESIGHT_BROWSER` to a Chromium executable if Edge or Chrome is installed elsewhere.
+
+```powershell
+& '.\.venv\Scripts\python.exe' frontend/smoke/orientation.py
+npm.cmd --prefix frontend run verify:production
+npm.cmd --prefix frontend run verify:production -- --release-check
+```
+
+## Interview notes
+
+- **What does the network learn?** A convolutional neural network applies the same learned filters across an image. ResNet18 is small enough for browser inference. Its stem and first two residual stages retain a 48 × 48 grid, with 128 numbers describing patterns around each cell. ReLU passes positive activations, batch normalization applies stored training statistics, and residual connections add the block input to a learned transformation. Freezing the ImageNet weights makes this a feature comparison with normal-only calibration.
+- **How do two photos become one score?** Preserve aspect ratio on a 384 × 384 canvas. Exclude padding, then L2-normalize each feature vector. For unit vectors, ½‖t − r‖² equals 1 minus cosine similarity. Each query cell uses its smallest distance to a reference cell within one grid step, about eight input pixels. The RGB baseline uses the same candidates and mean absolute pixel difference over each 8 × 8 patch. High distances form the anomaly map. Average the largest 1% of valid scores to reduce dependence on a single extreme cell. A tiny defect can still be diluted.
+- **Why separate calibration and display?** The 38th ascending score among 40 independent normal boards sets each image threshold. A strict greater-than rule handles ties. Normal cell quantiles set a separate red threshold (99.5th percentile) and display maximum (99.9th). Per-method fixed color scales keep heatmaps comparable across pairs. The map is projected back into the query's image coordinates. [Equations and numerical conventions](PROJECT_SPEC.md)
+- **What do the metrics mean?** AUROC measures how often a defective board ranks above a normal one, with half credit for ties. Precision is the fraction of alarms that are defects, recall is the fraction of defects detected, and FPR is the fraction of normals flagged. Pooled pixel AP summarizes precision as recall increases across ranked valid pixels. A board can be flagged even when the strongest differences lie away from its annotated defect. The results report shows this on a bent-pin example. [Comparison and observed misses](reports/heldout/RESULTS.md)
+- **Why did recall and AUROC tell different stories?** AUROC summarizes rankings across cutoffs. Recall uses one cutoff per method. On bent pin 001 the CNN barely crossed its own cutoff and RGB fell just below its own. Both flagged bent pin 002, yet substantial heat extended beyond the marked pin. Calibration on 40 normal examples produced a 5% false-alarm rate for each method there. The held-out rates were 11% and 3%. These examples explain the decisions. The causes of the score differences remain uncertain. [Representative cases](reports/heldout/RESULTS.md)
+- **Why ONNX?** The exported graph contains only the network through layer2. ONNX Runtime Web executes it with WebAssembly in a browser worker. The browser computes matching, projections and location descriptions locally. The host only serves static files.
+
+The project owner approved the protocol and reviews the findings. OpenAI Codex assisted with dataset investigation, implementation, experiments, browser tests and documentation. The archived manual-capture workflow stays outside the public project. The public spec records the design as frozen before evaluation. [Dataset provenance](docs/DATASET_RECOMMENDATION.md) · [Licenses](LICENSES.md)

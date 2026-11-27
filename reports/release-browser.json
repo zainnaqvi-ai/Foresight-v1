@@ -1,0 +1,35 @@
+{
+  "browser": "158.0.4370.45",
+  "engine": "ONNX Runtime Web 1.23.2 / WASM, one thread",
+  "checks": {
+    "two_photo_inputs": true,
+    "automatic_model_and_wasm": true,
+    "missing_and_incorrect_model_recovery": true,
+    "synthetic_score_parity": true,
+    "unexpected_network_requests": 0,
+    "uncaught_page_errors": 0
+  },
+  "timings_ms": {
+    "automatic_model_and_pair": 1343
+  },
+  "scores": {
+    "synthetic": {
+      "cnn": 0.5696356693903605,
+      "rgb": 0.3940359503030777
+    }
+  },
+  "requests": [
+    "/",
+    "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
+    "/assets/index-D_v4zGO8.js",
+    "/assets/index-DyPVCdoZ.css",
+    "/assets/inference-ZycHDUq9.js",
+    "/examples/query.png",
+    "/examples/reference.png",
+    "/mark.svg",
+    "/model/resnet18-layer2.onnx",
+    "/runtime/ort-wasm-simd-threaded.mjs",
+    "/runtime/ort-wasm-simd-threaded.wasm",
+    "/runtime/ort.wasm.min.mjs"
+  ]
+}
