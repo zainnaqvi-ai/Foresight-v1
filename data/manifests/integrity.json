@@ -1,0 +1,20 @@
+{
+  "archive_url": "https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar",
+  "archive_sha256": "2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362",
+  "split_url": "https://raw.githubusercontent.com/amazon-science/spot-diff/2a692ab575001cbde74d402d897a7286086c6199/split_csv/1cls.csv",
+  "split_sha256": "a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995",
+  "manifest_sha256": "07b0497ba4042246bd746951ae1329317f6b2cb34e03757e385981ca4c7a9594",
+  "counts": {
+    "reserve_normal": 863,
+    "validation_normal": 40,
+    "reference_normal": 1,
+    "test_normal": 100,
+    "test_anomaly": 100
+  },
+  "masks": 100,
+  "exact_pairs_all": 0,
+  "near_pairs_all": 0,
+  "test_images_in_excess_of_distinct_groups": 0,
+  "training_images_grouped_with_test": 0,
+  "selected_groups_shared_with_test": 0
+}

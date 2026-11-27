@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "dataset": "VisA PCB1",
+  "archive_sha256": "2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362",
+  "split_revision": "2a692ab575001cbde74d402d897a7286086c6199",
+  "split_sha256": "a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995",
+  "selection_seed": 2026,
+  "reference_count": 1,
+  "validation_count": 40,
+  "weight_url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "weight_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "feature_layer": "layer2",
+  "side": 384,
+  "cell": 8,
+  "radius": 1,
+  "eps": 1e-8,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "padding_rgb": [
+    124,
+    116,
+    104
+  ],
+  "min_cells": 64,
+  "min_fraction": 0.5,
+  "top_fraction": 0.01,
+  "threshold_rank": 38,
+  "spatial_quantile": 0.995,
+  "display_quantile": 0.999,
+  "primary_metric": "image AUROC"
+}

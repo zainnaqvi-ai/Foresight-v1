@@ -1,0 +1,22 @@
+{
+  "name": "foresight-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke/run.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.0",
+    "@fontsource-variable/space-grotesk": "5.3.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "onnxruntime-web": "1.23.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

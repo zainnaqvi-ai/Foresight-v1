@@ -1,0 +1,24 @@
+{
+  "tag": "foresight-v1-protocol",
+  "approval_date": "2026-11-27",
+  "primary_metric": "image AUROC",
+  "subset": "Common accepted comparisons from all 200 official PCB1 test images",
+  "example_rule": "First lexicographic accepted example per available outcome: both correct normal, both correct anomaly, both miss, false alarm and method disagreement.",
+  "sha256": {
+    "src/detector.py": "4d47786f04d89b6160d36f1f8dac30544d5ed77125d23295b5b84ecfb282dcf2",
+    "src/photo_io.py": "76da2dfc4994c8bb5d15d0be2ab787193604c6baa53580ed501f848add8cb349",
+    "scripts/calibrate.py": "c49332473cd5f226998d48cfb8336fde504293c444c63b1ff133fcd9945c4347",
+    "scripts/prepare_dataset.py": "368ce17a6c8db043b0fc39634feda34d76d7dfa01e2b84994b5c00fb612fa521",
+    "frontend/src/inspection.mjs": "314a5135e41bcf57eea4a7ebdf247a1b2bf8982c4abdd5f598bb9df491c2fd6e",
+    "data/manifests/pcb1.csv": "07b0497ba4042246bd746951ae1329317f6b2cb34e03757e385981ca4c7a9594",
+    "configs/protocol.json": "bb377b0295f26c8bcc85c99eb1a4001f6cc859bf15fc35ed7336b03fc2c56709",
+    "reports/validation.csv": "897ee06fb965c210a3800d515420daddc1f0c3aac3edaf5db90666baa3b5cb40",
+    "artifacts/weights/resnet18-f37072fd.pth": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "artifacts/model/resnet18-layer2.onnx": "c210e8e7ef122735f77bb766ed49a29b9d98cc79d36d1f194958efc47a742d35",
+    "scripts/evaluate.py": "ba6a0cfa309b3e2bea8ca63f1162cac17edb9f1bfb08bc1bd33e81b2abd46eeb",
+    "src/settings.py": "bcb1f4ea7e2390cd7262e27fda327efa38f5906acaf738a2c108280bf70ddcb9",
+    "configs/calibration.json": "147daedd98847cef261a7a0b066b2b43ac2cd86eb2c5f67bdd541bf40a6ea6f3",
+    "PROJECT_SPEC.md": "0f768ab19998594053dc7857bffb4644ed4f621f9b86db56bd39c07fff5adade",
+    "data/manifests/integrity.json": "ebda7118a8f4e8079fd612c4b20b06582e3f6cca038dfcbe420ea5b0167a6232"
+  }
+}
