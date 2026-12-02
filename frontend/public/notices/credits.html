@@ -28,13 +28,15 @@
   <body>
     <a href="/">← Workspace</a>
     <h1>Credits and licenses</h1>
-    <h2>PCB photographs</h2>
+    <h2>PCB photographs and annotation</h2>
     <p>
       Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer
       released VisA in 2022. The example pair contains resized derivatives of
-      PCB1 Normal/0298.JPG and Anomaly/002.JPG. The benchmark figure also shows
-      resized ground truth and generated overlays. These visual derivatives use
-      the same CC BY 4.0 license.
+      PCB1 Normal/0298.JPG and Anomaly/002.JPG. The yellow overlay comes from
+      pcb1/Data/Masks/Anomaly/002.png. Foresight resizes the official mask
+      using nearest-neighbor sampling, colors the annotated pixels yellow and
+      makes the background transparent. The report figure includes resized
+      annotations and computed heatmaps. These derivatives use CC BY 4.0.
       <a href="https://registry.opendata.aws/visa/">VisA source</a> ·
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
     </p>

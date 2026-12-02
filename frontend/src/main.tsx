@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import calibration from "../../configs/calibration.json";
 import summary from "../../reports/heldout/summary.json";
@@ -133,6 +134,26 @@ function Card({
   );
 }
 
+function QueryView({
+  result, src, children,
+}: {
+  result: Result;
+  src: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overlay-stage">
+      <div className="overlay-wrap" style={{
+        aspectRatio: result.width + "/" + result.height,
+        width: "min(100%, " + (360 * result.width) / result.height + "px)",
+      }}>
+        <img src={src} alt="" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function Overlay({
   result,
   method,
@@ -176,25 +197,16 @@ function Overlay({
     ctx.putImageData(pixels, 0, 0);
   }, [result, method, mode]);
   return (
-    <div className="overlay-stage">
-      <div
-        className="overlay-wrap"
-        style={{
-          aspectRatio: result.width + "/" + result.height,
-          width: "min(100%, " + (360 * result.width) / result.height + "px)",
-        }}
-      >
-        <img src={src} alt="Test image with deviation overlay" />
-        <canvas
-          ref={ref}
-          width={result.width}
-          height={result.height}
-          aria-label={
-            mode === "heat" ? "Fixed-scale heatmap" : "Red highlighted regions"
-          }
-        />
-      </div>
-    </div>
+    <QueryView result={result} src={src}>
+      <canvas
+        ref={ref}
+        width={result.width}
+        height={result.height}
+        aria-label={mode === "heat"
+          ? "Fixed-scale heatmap of visual differences"
+          : "Visual differences highlighted in red on the test image"}
+      />
+    </QueryView>
   );
 }
 function Benchmark() {
@@ -239,7 +251,7 @@ function Benchmark() {
               {summary.metrics.map((m) => (
                 <tr key={m.method}>
                   <th>{names[m.method as Method]}</th>
-                  <td>{m.auroc.toFixed(3)}</td>
+                  <td>{m.auroc.toFixed(4)}</td>
                   <td>{(100 * m.precision).toFixed(1)}%</td>
                   <td>{(100 * m.recall).toFixed(0)}%</td>
                   <td>{m.fp} / 100</td>
@@ -250,9 +262,15 @@ function Benchmark() {
           </table>
         </div>
         <p>
-          PCB1 scores describe one board design and one reference. Lighting,
-          framing and small defects can change the result. Performance on other
-          objects is unverified.
+          At the frozen thresholds, ResNet18 missed 64 of 100 defective boards
+          and RGB missed 91. Both had low pixel average precision. An image can
+          cross its threshold even when the strongest differences fall outside
+          the annotated defect.
+        </p>
+        <p>
+          The comparison allows about eight pixels of local movement and does
+          not align rotated objects. The benchmark covers one PCB design and
+          one reference. Performance on other objects is unverified.
         </p>
       </section>
     </>
@@ -531,13 +549,14 @@ function App() {
                           aria-pressed={mode === m}
                           onClick={() => setMode(m)}
                         >
-                          {m === "heat" ? "Heatmap" : "Highlights"}
+                          {m === "heat" ? "Heatmap" : "Visual differences"}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <div className="result-grid">
+                  <div className={"result-grid" + (example ? " with-mask" : "")}>
                     <div>
+                      {example && <h4 className="view-title">{names[method]} comparison</h4>}
                       <Overlay
                         result={result}
                         method={method}
@@ -558,7 +577,7 @@ function App() {
                           </>
                         ) : (
                           <>
-                            <b /> Above spatial threshold ·{" "}
+                            <b /> Visual differences above{" "}
                             {calibration.methods[
                               method
                             ].spatial_threshold.toFixed(4)}
@@ -566,32 +585,52 @@ function App() {
                         )}
                       </div>
                     </div>
+                    {example && (
+                      <figure className="annotation">
+                        <h4 className="view-title">Official ground truth</h4>
+                        <QueryView result={result} src={photos.query!.url}>
+                          <img src="/examples/query-mask.png" alt="VisA mask marking the bent pin at the lower center of test board 002" />
+                        </QueryView>
+                        <figcaption className="legend"><b /> Bent pin marked by VisA · PCB1 / 002</figcaption>
+                      </figure>
+                    )}
                     <div className="reading">
-                      <span className="eyebrow">DEVIATION SCORE</span>
-                      <strong data-testid="score" data-value={value.score}>
-                        {value.score.toFixed(4)}
-                      </strong>
-                      <small>
-                        Image threshold ·{" "}
-                        {calibration.methods[method].image_threshold.toFixed(4)}
-                      </small>
-                      <h2>
-                        {value.detected
-                          ? "Deviation detected"
-                          : "Below detection threshold"}
-                      </h2>
-                      <p>{value.explanation}</p>
+                      <div>
+                        <span className="eyebrow">VISUAL DIFFERENCE SCORE</span>
+                        <strong data-testid="score" data-value={value.score}>
+                          {value.score.toFixed(4)}
+                        </strong>
+                        <small>
+                          Image threshold ·{" "}
+                          {calibration.methods[method].image_threshold.toFixed(4)}
+                        </small>
+                      </div>
+                      <div>
+                        <h2>
+                          {value.detected
+                            ? "Visual difference above threshold"
+                            : "Within the image threshold"}
+                        </h2>
+                        <p>{value.explanation}</p>
+                      </div>
                     </div>
                   </div>
+                  {example && (
+                    <p className="example-note">
+                      The reference pins point up and the test pins point down.
+                      Both methods flagged this board. ResNet18 highlighted part
+                      of the bent pin. The RGB highlights missed it entirely.
+                    </p>
+                  )}
                 </div>
               )}
             </section>
             <aside>
               <Icon name="layers" />
               <p>
-                Use a similar viewpoint, scale and lighting. Thresholds were
-                calibrated on PCB1 circuit boards. Results for other objects are
-                exploratory.
+                Keep the object facing the same way in both photos. Rotation,
+                framing and lighting can produce highlights. Thresholds were
+                calibrated on PCB1 boards. Results for other objects are exploratory.
               </p>
             </aside>
           </>

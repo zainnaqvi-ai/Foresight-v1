@@ -1,8 +1,9 @@
 {
-  "browser": "158.0.4370.33",
+  "browser": "158.0.4370.45",
   "engine": "ONNX Runtime Web 1.23.2 / WASM, one thread",
   "checks": {
     "benchmark_example_parity": true,
+    "annotation_only_on_builtin_example": true,
     "original_coordinate_highlights": {
       "width": 320,
       "height": 160,
@@ -20,15 +21,13 @@
     "insufficient_overlap": true,
     "exif_orientation": true,
     "reset": true,
-    "source_build_model_picker_and_digest": true,
     "unexpected_network_requests": 0,
     "uncaught_page_errors": 0
   },
   "timings_ms": {
-    "first_example": 4563,
-    "warm_example": 2845,
-    "custom_pair": 3436,
-    "public_local_file": 4008
+    "first_example": 4516,
+    "warm_example": 2173,
+    "custom_pair": 3896
   },
   "scores": {
     "example": {
@@ -47,10 +46,10 @@
   "requests": [
     "/",
     "/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2",
-    "/assets/index-7scYbMMu.js",
-    "/assets/index-CrxVs9FQ.css",
-    "/assets/index-CsauHkAv.js",
-    "/assets/inference-hwI8uEKK.js",
+    "/assets/index-HkBvBE0E.js",
+    "/assets/index-rkyFFXDn.css",
+    "/assets/inference-ZycHDUq9.js",
+    "/examples/query-mask.png",
     "/examples/query.png",
     "/examples/reference.png",
     "/mark.svg",

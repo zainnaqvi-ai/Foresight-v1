@@ -139,7 +139,7 @@ async function checkInspection(page) {
   evidence.timings_ms.first_example = await run(page);
   assert.match(
     await page.locator(".reading h2").innerText(),
-    /Deviation detected/,
+    /Visual difference above threshold/,
   );
   evidence.scores.example = {
     cnn: await score(page, "cnn"),
@@ -160,8 +160,22 @@ async function checkInspection(page) {
         expected.tolerances.score_map_atol,
     );
   evidence.checks.benchmark_example_parity = true;
+  const officialMask = page.getByRole("img", { name: /VisA mask marking the bent pin/ });
+  await officialMask.waitFor();
+  await officialMask.evaluate(img => img.decode());
+  assert.deepEqual(await officialMask.evaluate(img => [img.naturalWidth, img.naturalHeight]), [384, 293]);
+  const modelView = page.locator(".overlay-wrap canvas");
+  const modelBox = await modelView.boundingBox(), maskBox = await officialMask.boundingBox();
+  assert.ok(maskBox.x > modelBox.x && Math.abs(maskBox.y - modelBox.y) < 1);
+  assert.ok(Math.abs(maskBox.width - modelBox.width) <= 1 && Math.abs(maskBox.height - modelBox.height) <= 1);
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok((await officialMask.boundingBox()).y > (await modelView.boundingBox()).y);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator(".result-card").screenshot({ path: path.join(folder, "example-mobile.png") });
+  await page.setViewportSize({ width: 1360, height: 940 });
   evidence.timings_ms.warm_example = await run(page);
   await page.getByRole("button", { name: "Heatmap", exact: true }).click();
+  assert.ok(await officialMask.isVisible());
   await page.screenshot({
     path: path.join(folder, "inspection-desktop.png"),
     fullPage: true,
@@ -169,6 +183,15 @@ async function checkInspection(page) {
   await page.getByRole("button", { name: "Benchmark", exact: true }).click();
   assert.equal(await page.locator("tbody tr").count(), 2);
   await page.getByRole("button", { name: "Workspace", exact: true }).click();
+  await upload(page, "reference", file("artifacts/smoke/reference.png"));
+  await run(page);
+  assert.equal(await officialMask.count(), 0);
+  await page.getByRole("button", { name: "Load PCB example" }).click();
+  await page.getByText("VisA PCB1 example", { exact: true }).waitFor();
+  await upload(page, "query", file("frontend/public/examples/query.png"));
+  await run(page);
+  assert.equal(await officialMask.count(), 0);
+  evidence.checks.annotation_only_on_builtin_example = true;
   await upload(page, "reference", file("artifacts/smoke/reference.png"));
   await upload(page, "query", file("artifacts/smoke/query.png"));
   evidence.timings_ms.custom_pair = await run(page);

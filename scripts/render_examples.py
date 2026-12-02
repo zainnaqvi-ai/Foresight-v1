@@ -28,6 +28,15 @@ def preview(row):
     return frame, Image.fromarray(rgb)
 
 
+def save_demo_mask(query, size):
+    with Image.open(VISA / query["mask_path"]) as original:
+        labels = original.resize(size, Image.Resampling.NEAREST)
+    alpha = Image.fromarray((np.asarray(labels) != 0).astype(np.uint8) * 255)
+    overlay = Image.new("RGBA", size, "#ffd34d")
+    overlay.putalpha(alpha)
+    overlay.save(DEMO / "query-mask.png", optimize=True)
+
+
 def render():
     manifest = {r["image_id"]:r for r in rows(MANIFEST)}
     settings = json.loads(CALIBRATION.read_text())["methods"]
@@ -86,6 +95,8 @@ def render():
     for key,r in [("reference",reference),("query",query)]:
         _,img=preview(r)
         img.save(DEMO/(key+".png"),optimize=True)
+        if key == "query":
+            save_demo_mask(r, img.size)
         pair[key]=Path(r["image_id"]).name+" · PCB1"
     (DEMO/"pair.json").write_text(json.dumps(pair,indent=2)+"\n",encoding="utf8")
     print("\n".join(labels))

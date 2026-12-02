@@ -35,6 +35,7 @@ frontend/dist/
 !/reports/release-browser.json
 !/frontend/public/examples/reference.png
 !/frontend/public/examples/query.png
+!/frontend/public/examples/query-mask.png
 frontend/dist-*/
 .codex/
 .agents/

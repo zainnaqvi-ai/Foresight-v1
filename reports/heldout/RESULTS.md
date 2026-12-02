@@ -23,6 +23,10 @@ Rows follow the predeclared first-eligible-by-image-ID rule. Red on the ground-t
 - Anomalies **000**, **001** and **002** all carry the authors' label *bent*. Both methods missed 000, only the CNN flagged 001, and both flagged 002. The mask on 002 covers a small pin region, while both heatmaps also respond across the board.
 - Among 46 images labeled only *melt*, the CNN missed 31 and RGB missed 43. Among 17 labeled only *missing*, the CNN missed 11 and RGB missed 15. These counts use the original archive's `pcb1/image_anno.csv` and saved predictions. They describe observed misses without assigning a cause to the scores.
 
+**Reading the built-in demo.** The ground-truth mask for 002 covers 130 pixels at the displayed 384 × 293 resolution. Of the CNN’s 10,642 red pixels, 75 overlap the marked pin. Of RGB’s 1,844 red pixels, none overlap it. These are descriptive counts for this example at the frozen spatial thresholds. The pooled pixel AP above uses continuous scores across all accepted images. The example was selected from boards flagged by both methods.
+
+**Orientation sensitivity.** The pins point up on reference 0298 and down on query 002. Matching within one neighboring grid cell allows about eight input pixels of displacement and cannot register this half-turn. Rotation is a plausible contributor to the broad highlights. Its individual effect was not measured.
+
 Photographs and masks by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer, VisA (2022). The figure resizes photos and overlays masks and computed heatmaps. Visual derivatives are shared under CC BY 4.0. [Dataset](https://registry.opendata.aws/visa/) · [License](https://creativecommons.org/licenses/by/4.0/)
 
 ## Interpretation and evidence

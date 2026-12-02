@@ -1,6 +1,6 @@
 # Foresight v1
 
-Foresight compares one normal reference photo with one test photo. A frozen ResNet18 and an RGB patch baseline each produce a deviation score, red highlights, a heatmap and a short location description. The React application runs the model and both comparisons in a browser worker. Photos stay in the browser.
+Foresight compares one normal reference photo with one test photo. A frozen ResNet18 and an RGB patch baseline each produce a visual difference score, a red overlay showing differences from the reference, a heatmap and a short location description. The React application runs the model and both comparisons in a browser worker. Photos stay in the browser.
 
 **On VisA PCB1, the CNN achieved 0.8080 image AUROC and RGB achieved 0.7934.** All 200 official images were scored. At the frozen thresholds the CNN found 36 of 100 defects with 11 false alarms. RGB found nine with three false alarms. The AUROC advantage was 1.46 percentage points on this cohort. Statistical significance has not been established. The CNN detected four times as many defects at these thresholds, and both methods missed most defects. Localization was weak. [Full comparison, representative heatmaps and failures](reports/heldout/RESULTS.md) · [Raw predictions](reports/heldout/predictions.csv)
 
@@ -15,9 +15,9 @@ npm.cmd --prefix frontend run preview:local -- --host 127.0.0.1 --port 4173 --st
 
 To rebuild after a source change run `npm.cmd --prefix frontend run build:local` first. A fresh checkout needs `npm.cmd --prefix frontend ci` and the local export described below.
 
-Open [the local production preview](http://127.0.0.1:4173/). Choose **Analyze pair** for the VisA example, or replace both photos. An ordinary JPEG, PNG or WebP is accepted up to 30 MiB and 32 megapixels. The app uses the actual supplied reference for every run. Choose **ResNet18** or **RGB patches**, then **Highlights** or **Heatmap**. A local highlight can appear below the image-level alarm threshold. Reset clears the pair and its result.
+Open [the local production preview](http://127.0.0.1:4173/). Choose **Analyze pair** for the VisA example, or replace both photos. An ordinary JPEG, PNG or WebP is accepted up to 30 MiB and 32 megapixels. The app uses the actual supplied reference for every run. Choose **ResNet18** or **RGB patches**, then **Visual differences** or **Heatmap**. For the built-in pair, the adjacent **Official ground truth** panel shows VisA’s bent-pin annotation in yellow on the same test photograph. Replacing either photo removes this annotation. A local highlight can appear below the image-level alarm threshold. Reset clears the pair and its result.
 
-The UI shows raw deviation, with fixed display limits per method. A score has no probability or defect-severity interpretation. Use comparable views, scales and lighting. Everyday photos are exploratory. The overlap check can reject incompatible framing but cannot verify object identity.
+The UI shows raw deviation, with fixed display limits per method. A score has no probability or defect-severity interpretation. Keep the object in the same orientation at a similar viewpoint, scale and lighting. The local search tolerates about eight input pixels of displacement and cannot align a half-turn. In the built-in example the reference pins point up and the query pins point down. Both methods flagged the image. Only the CNN overlay overlapped the bent pin, and most of its highlights fell elsewhere. The location sentence describes where the most pixels exceeded the spatial threshold. Everyday photos are exploratory. The overlap check can reject incompatible framing but cannot verify object identity.
 
 ## What was validated
 
@@ -30,7 +30,7 @@ The UI shows raw deviation, with fixed display limits per method. A score has no
 | [Production browser check](reports/production-browser.json) | The saved end-to-end run exercised real inference in Edge. The synthetic scores matched Python within 0.00000008. Both identical scores and highlighted-pixel counts were zero. |
 | [Final two-photo release check](reports/release-browser.json) | Edge 158.0.4370.45 loaded the exact model and WASM automatically, recovered from missing and incorrect model responses, and verified both uploaded-photo scores. |
 
-Production verification included input errors, different dimensions, EXIF rotation, insufficient overlap, fresh and repeated runs, model hash rejection, reset and a 375 px layout. The red centroid for the known edit was (249.4, 116.7) inside its bounds on the original 320 × 160 image. All observed HTTP requests were same-origin asset GETs. On this machine the first example took 4.56 s from click to result, and a repeat took 2.85 s in single-threaded WASM. These measurements include both images and both methods. Browser and device performance will vary. The earlier JSON also records a model-picker prototype. The final release check covers the current two-photo interface.
+Production verification included input errors, different dimensions, EXIF rotation, insufficient overlap, fresh and repeated runs, model hash rejection, reset and a 375 px layout. The red centroid for the known edit was (249.4, 116.7) inside its bounds on the original 320 × 160 image. All observed HTTP requests were same-origin asset GETs. In the 2 December production check, the first example took 4.52 s from click to result and a repeat took 2.17 s in single-threaded WASM. These measurements include both images and both methods. Browser and device performance will vary. The updated browser check verified the official mask on desktop and mobile and its removal after either photo was replaced.
 
 ## Publish the source through PyCharm
 
@@ -56,7 +56,7 @@ The browser automatically loads the model from the same site. A public build che
 2. Commit the model and required notices in PyCharm, then push through **Git → Push**. In Netlify choose **Add new project → Import an existing project → GitHub**. Authorize the repository, select it, and choose production branch **main**.
 3. Confirm **base directory** `frontend`, **build command** `npm run build`, **publish directory** `dist` (relative to the base, equivalent to repository path `frontend/dist`), and **Node** `24.19.0`. The root `netlify.toml` sets the build values. Select the production branch in Netlify. No API keys, additional environment variables, functions, Python or GPU are needed at the host. Select **Deploy** yourself. Open the deployed app and choose **Analyze pair**. Only the normal reference and test photograph are visitor inputs. [Configuration](netlify.toml) · [Netlify repository import](https://docs.netlify.com/start/quickstarts/deploy-from-repository/) · [Vite settings](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/)
 
-The release command succeeded in an isolated **local** rehearsal using the exact export. All 20 output files matched the local production build byte for byte. The source-only release check stopped as intended when the asset was absent. Netlify itself has not been exercised.
+The release command succeeded in an isolated **local** rehearsal using the exact export. The packaged assets, including the example annotation, matched the local production build byte for byte. The source-only release check stopped as intended when the asset was absent. Netlify itself has not been exercised.
 
 ## Reproduce locally
 
